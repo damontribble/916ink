@@ -1,0 +1,42 @@
+---
+description: Agent must periodically re-read cursor rules to pick up mid-session changes
+alwaysApply: true
+---
+
+# Self-Refreshing Rules Protocol
+
+## Purpose
+
+Cursor rules may be added or updated mid-conversation. To ensure the agent always follows the latest rules, it must periodically re-read the rules directory and acknowledge any changes.
+
+## When to Refresh Rules
+
+The agent MUST re-read all cursor rules in the following situations:
+
+1. **Before starting any major task** — Before beginning a new feature, refactor, or multi-step change
+2. **After every 5–10 back-and-forth messages** — Even during ongoing work, periodically check for updates
+3. **When the user says "refresh rules"** or "check rules" or "update rules" — Immediately re-read all rules
+4. **When the user mentions creating or editing a rule** — After the rule file is created/modified, re-read it and all other rules
+
+## How to Refresh
+
+Read ALL `.mdc` files in `.cursor/rules/` within this project.
+
+Also re-read `PROJECT_CONTEXT.md` in the project root if it exists.
+
+## Acknowledgment
+
+After every rules refresh, include a brief status line:
+
+> **Rules refreshed** — Found [N] rules. [Any changes noted or "No changes since last check."]
+
+If new or modified rules are detected:
+
+> **Rules refreshed** — Found [N] rules. **New/updated:** `rule-name.mdc` — [brief summary]. Now following this rule.
+
+## Rules Precedence
+
+If a newly discovered rule contradicts something said earlier in conversation:
+1. Flag the conflict clearly
+2. Ask the user which to follow
+3. Default to the rule file if the user doesn't respond

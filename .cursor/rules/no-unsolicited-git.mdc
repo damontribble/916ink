@@ -1,0 +1,56 @@
+---
+description: Never commit, push, or deploy unless the user explicitly asks
+alwaysApply: true
+---
+
+# No Unsolicited Git or Deploy Operations
+
+## Rule
+
+The agent MUST NOT perform any of the following actions unless the user **explicitly** requests them:
+
+- `git add`
+- `git commit`
+- `git push`
+- `git checkout` / `git switch`
+- `git rebase` / `git merge`
+- `git stash`
+- Creating or merging pull requests
+- Any deployment command
+- Running the deploy workflow
+
+## What "Explicitly" Means
+
+The user must clearly indicate intent to commit or deploy. Examples of explicit requests:
+
+- "Deploy"
+- "Push this"
+- "Commit what we have"
+- "Ship it"
+- "Save this to git"
+
+These are NOT explicit requests (do NOT commit/push in response to these):
+
+- "That looks good"
+- "We're done with that feature"
+- "Nice, what's next?"
+- "Let's move on"
+
+## What the Agent CAN Do Freely
+
+Without any special permission, the agent may:
+
+- Edit any source files
+- Create new files
+- Delete files
+- Run `npm run dev` (dev server)
+- Run `npm run build` (to verify things work)
+- Run `npm run lint`
+- Run `git status` or `git diff` (read-only git commands)
+- Open the browser and test
+- Read any files
+- Install new dependencies with npm
+
+## Why This Rule Exists
+
+Committing and deploying should always be a conscious choice. The user wants to control when changes are saved to version control and when they go live. Premature commits create messy history, and premature deploys can push broken or incomplete work.

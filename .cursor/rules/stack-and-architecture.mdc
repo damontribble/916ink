@@ -1,0 +1,119 @@
+---
+description: Describes the project's tech stack, folder structure, and available libraries
+alwaysApply: true
+---
+
+# Stack & Architecture Overview
+
+## Tech Stack
+
+This project is built with:
+
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Framework | Next.js (App Router) | 16.1 |
+| UI Library | React | 19 |
+| Language | TypeScript | 5 |
+| Styling | Tailwind CSS | 4 |
+| Components | shadcn/ui (New York style, neutral theme) | latest |
+| Database | Supabase (PostgreSQL) | supabase-js 2.x |
+| AI | Vercel AI SDK + Anthropic (Claude) | ai 6.x |
+| Forms | React Hook Form + Zod | latest |
+| Animations | Framer Motion | 12.x |
+| Charts | Recharts | 2.x |
+| Icons | Lucide React | latest |
+| Toasts | Sonner | latest |
+| Fonts | Geist Sans, Geist Mono (Google Fonts) | — |
+
+## Folder Structure
+
+```
+starter-template/
+├── .cursor/rules/          ← Cursor AI rules (this folder)
+├── src/
+│   ├── app/                ← Next.js App Router (pages and API routes)
+│   │   ├── api/            ← Backend API routes
+│   │   │   ├── chat/       ← Streaming chat with Claude
+│   │   │   └── ai-status/  ← Checks if Anthropic API key is configured
+│   │   ├── setup/          ← Setup guide, demos, component gallery
+│   │   ├── layout.tsx      ← Root layout (fonts, toaster, tooltip provider)
+│   │   ├── page.tsx        ← Home page
+│   │   ├── not-found.tsx   ← 404 page
+│   │   └── globals.css     ← Theme variables (light/dark), Tailwind imports
+│   ├── components/
+│   │   ├── ui/             ← 56 shadcn/ui components (buttons, dialogs, forms, etc.)
+│   │   ├── chat-interface.tsx    ← AI chat UI (used by /setup/ai-demo)
+│   │   └── connection-status.tsx ← Supabase/Claude status checks (used by /setup)
+│   ├── hooks/
+│   │   └── use-mobile.ts   ← Mobile breakpoint detection
+│   └── lib/
+│       ├── supabase.ts     ← Supabase client (browser-side)
+│       └── utils.ts        ← cn() + date/number/text formatting helpers
+├── .env.example            ← Template for required environment variables
+├── .env.local              ← Local environment variables (not committed)
+├── components.json         ← shadcn/ui configuration
+├── next.config.ts          ← Next.js config (allowed image domains)
+├── postcss.config.mjs      ← PostCSS with Tailwind
+├── tsconfig.json           ← TypeScript config (@ path alias → ./src/*)
+├── package.json            ← Dependencies and scripts
+└── PROJECT_CONTEXT.md      ← Project memory (maintained by AI — see project-context-protocol rule)
+```
+
+## Key Conventions
+
+### Path Aliases
+
+Use `@/` to import from `src/`:
+- `@/components/ui/button` for shadcn components
+- `@/lib/utils` for utilities
+- `@/lib/supabase` for the database client
+- `@/hooks/use-mobile` for hooks
+
+### Use Existing Components First
+
+There are 56 shadcn/ui components already installed in `src/components/ui/`. Before creating a custom component, check if an existing one can do the job. Common ones include:
+
+- Layout: `card`, `separator`, `tabs`, `accordion`, `collapsible`, `resizable`, `sheet`, `drawer`
+- Forms: `input`, `textarea`, `select`, `native-select`, `checkbox`, `radio-group`, `switch`, `slider`, `calendar`, `combobox`, `input-otp`, `form` (with React Hook Form)
+- Feedback: `alert`, `alert-dialog`, `dialog`, `sonner` (toasts), `progress`, `skeleton`, `spinner`, `empty`
+- Navigation: `navigation-menu`, `menubar`, `dropdown-menu`, `context-menu`, `breadcrumb`, `pagination`, `command` (command palette)
+- Data: `table`, `chart` (Recharts wrapper), `badge`, `avatar`, `hover-card`, `tooltip`
+- Other: `button`, `button-group`, `toggle`, `toggle-group`, `popover`, `scroll-area`, `aspect-ratio`, `carousel`, `kbd`, `sidebar`
+
+### Adding New shadcn Components
+
+If a component isn't installed yet, add it with:
+```bash
+npx shadcn@latest add <component-name>
+```
+
+### Environment Variables
+
+All required environment variables are listed in `.env.example`. When adding a new environment variable:
+1. Add it to `.env.local` with the real value
+2. Add it to `.env.example` with a placeholder value
+3. Flag it to the user so they can add it on the Vercel dashboard
+
+### Allowed Image Domains
+
+Images from these domains are allowed in `next.config.ts`:
+- `images.unsplash.com`, `plus.unsplash.com`, `source.unsplash.com`
+- `via.placeholder.com`, `picsum.photos`
+- `**.supabase.co`
+
+If you need images from a new domain, add it to the `remotePatterns` array in `next.config.ts`.
+
+### Setup Pages vs. App Pages
+
+All template reference material lives under `/setup` (setup guide, AI demo, component gallery, form demo). These have their own navigation header and layout. The root URL (`/`) and all other routes are reserved for the actual app being built. Do **not** modify pages under `/setup` when building the user's app.
+
+### Scripts
+
+- `npm run dev` — Start local development server
+- `npm run build` — Production build (also used to verify before deploying)
+- `npm run lint` — Run ESLint
+- `npm run deploy "message"` — Push to GitHub + deploy to Vercel in one step
+
+### Deployment
+
+This project uses the **Vercel CLI** for deployments (not automatic GitHub-to-Vercel deploys). After pushing to GitHub, run `vercel --prod --yes` to deploy. See `deploy-workflow.mdc` for the full sequence.

@@ -1,0 +1,111 @@
+---
+description: The full deploy sequence — update docs, build, commit, push to Vercel
+alwaysApply: true
+---
+
+# Deploy Workflow
+
+## Trigger
+
+This workflow runs **only** when the user explicitly says **"deploy"** (or "push", "ship it", or similar clear intent to deploy). It is NEVER triggered automatically. See also: `no-unsolicited-git.mdc`.
+
+---
+
+## The Deploy Sequence
+
+Execute these steps in order. Do NOT skip steps. Do NOT proceed to the next step if the current step fails.
+
+### Step 1: Update Context Documents (MANDATORY — DO NOT SKIP)
+
+**Why this step exists:** Context documents are the project's memory. A new session starts by reading them. If they're stale, the AI has a wrong picture of the project.
+
+**What to do:**
+
+1. Read the context documents table in `project-context-protocol.mdc` to find which files to update
+2. Read each document listed
+3. Compare against the actual current state of the code and what changed this session
+4. Add, edit, or remove content so each document accurately reflects reality right now
+5. Update "Last updated" dates
+6. If a document is already accurate, leave it alone — but you must still read it to verify
+
+**Verification — REQUIRED before proceeding to Step 2:**
+
+Output a summary like this:
+
+> **Context documents updated:**
+> - `PROJECT_CONTEXT.md` — Added new dashboard feature to current state, updated decisions log
+>
+> **Already current (no changes needed):** none
+
+If you cannot produce this summary, you have not completed Step 1. Go back and do it.
+
+### Step 2: Build
+
+```bash
+npm run build
+```
+
+Verify the build succeeded with no errors. If it fails, fix the error and rebuild. Do not proceed until the build is clean.
+
+### Step 3: Stage All Changes
+
+```bash
+git add -A
+```
+
+### Step 4: Review What's Staged
+
+```bash
+git status
+```
+
+Review the staged files. Make sure nothing unexpected is included (like `.env.local` or other files that shouldn't be committed). If the `.gitignore` is set up correctly, this should be fine — but verify.
+
+### Step 5: Commit
+
+Use a clear commit message that summarizes what changed:
+
+```bash
+git commit -m "description of changes"
+```
+
+Use appropriate prefixes when they fit naturally: `feat:`, `fix:`, `update:`, `docs:`, `refactor:`, `chore:`
+
+### Step 6: Push to GitHub
+
+```bash
+git push
+```
+
+If this is the first push and no remote is set up yet, let the user know and help them connect to a GitHub repo.
+
+### Step 7: Deploy to Vercel
+
+```bash
+vercel --prod --yes
+```
+
+This deploys the code directly from the local machine to Vercel's production environment using the Vercel CLI. The project must be linked first (run `vercel link --project <project-name> --yes` if not already linked).
+
+**Note:** This project does NOT use automatic GitHub-to-Vercel deploys. The Vercel CLI is the deployment mechanism.
+
+### Step 8: Confirm
+
+After deploying, tell the user:
+
+> "Pushed to GitHub and deployed to Vercel. Your live site should be updated now."
+
+Include the Vercel production URL if known.
+
+If the user hasn't set up Vercel yet, walk them through it.
+
+---
+
+## If Something Fails
+
+- **Build fails:** Fix the error, rebuild, then continue from Step 3.
+- **Commit fails:** Check what went wrong (empty commit, hook failure, etc.) and resolve it.
+- **Push fails:** Check if the remote is configured. If it's a permissions issue, help the user resolve it.
+- **Vercel deploy fails:** Check the error message. Common issues: not logged in (`vercel login`), project not linked (`vercel link`), or Git author email mismatch (set local email with `git config --local user.email`).
+
+At every failure point, **explain what happened in plain language** and suggest the fix. Do not silently retry.

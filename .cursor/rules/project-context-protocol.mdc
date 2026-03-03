@@ -1,0 +1,52 @@
+---
+description: How to maintain project context documents — the project's memory across sessions
+alwaysApply: true
+---
+
+# Project Context Protocol
+
+## Purpose
+
+This project uses markdown files as its "memory." These files let any new AI session quickly understand what the project does, what's been built, what decisions were made, and what's next — without reading every source file.
+
+## Context Documents
+
+| File | Purpose | Location |
+|------|---------|----------|
+| `PROJECT_CONTEXT.md` | The primary project memory — what it does, current state, decisions, and next steps | Project root |
+
+Additional context documents may be created as the project grows. If they are, add them to this table.
+
+## Start-of-Session Boot Sequence
+
+At the **beginning of every new chat session**, before doing any work:
+
+1. Read `PROJECT_CONTEXT.md`
+2. Read all `.mdc` files in `.cursor/rules/`
+3. Briefly orient yourself — understand what the project does and where things stand
+
+Do NOT ask the user "what are we working on?" if the context document already answers that question. Use the document to get up to speed silently, then respond to whatever the user asks.
+
+## Keeping Context Documents Current
+
+Context documents are updated during the **deploy workflow** (see `deploy-workflow.mdc`). The deploy process includes a mandatory step to review and update all context documents before committing.
+
+Between deploys, if a significant decision is made or a major feature is added, you may note it in `PROJECT_CONTEXT.md` proactively — but only if the user is aware and it won't disrupt their flow. When in doubt, wait for the deploy step.
+
+## What "Update" Means
+
+When updating a context document:
+
+1. **Read it** — Understand what it currently says
+2. **Compare against reality** — Look at what's actually in the code right now and what changed this session
+3. **Add, edit, or remove** — Make the document accurately reflect the current state
+4. **Update the date** — Change the "Last updated" field
+5. **Leave it alone if it's accurate** — Don't make changes for the sake of making changes
+
+## Creating New Context Documents
+
+If the project grows complex enough to warrant splitting context into multiple files (e.g., a separate decisions log, a UX spec, a feature archive), create them as needed. When you do:
+
+1. Add the new file to the table above in this rule
+2. Give it a clear header explaining its purpose
+3. Reference it from `PROJECT_CONTEXT.md` so future sessions know it exists

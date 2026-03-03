@@ -1,0 +1,105 @@
+---
+description: Guardrails to prevent things that work locally but break on Vercel
+alwaysApply: true
+---
+
+# Local / Vercel Compatibility
+
+## Purpose
+
+This project runs locally during development and deploys to Vercel. Some things that work fine locally will break on Vercel. These rules prevent the most common issues.
+
+---
+
+## 1. Environment Variables
+
+### The .env.example Rule
+
+`.env.example` is the source of truth for what environment variables the project needs. Whenever you add a new environment variable to `.env.local`:
+
+1. **Also add it to `.env.example`** with a descriptive placeholder (e.g., `NEW_API_KEY=your-api-key-here`)
+2. **Tell the user** — Say something like: "I added a new setting called NEW_API_KEY. You'll need to add this in your Vercel dashboard too, under Settings > Environment Variables."
+
+### Server-Only vs. Public Variables
+
+- Variables starting with `NEXT_PUBLIC_` are available in the browser AND on the server. Use these for things that aren't secret (like the Supabase project URL).
+- Variables WITHOUT the `NEXT_PUBLIC_` prefix are server-only. Use these for secrets (API keys, database passwords, etc.). They are only available in API routes and server-side code.
+
+**NEVER put a secret value in a `NEXT_PUBLIC_` variable.** It will be visible to anyone who views the page source.
+
+### Current Environment Variables
+
+| Variable | Where It's Used | Secret? |
+|----------|----------------|---------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase client (browser + server) | No |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase client (browser + server) | No (public key) |
+| `ANTHROPIC_API_KEY` | AI chat API route (server only) | Yes |
+
+---
+
+## 2. Image Domains
+
+Next.js requires explicit approval for external image domains. Allowed domains are configured in `next.config.ts` under `images.remotePatterns`.
+
+If you use images from a **new domain** (e.g., a different stock photo service, a CDN, a user avatar provider):
+
+1. Add it to `remotePatterns` in `next.config.ts`
+2. Tell the user what you added and why
+
+Forgetting this step will cause images to break on Vercel even if they appear to work locally in some cases.
+
+---
+
+## 3. Server vs. Browser Code
+
+Next.js separates code that runs on the server from code that runs in the browser. Getting this wrong causes builds to fail or pages to crash on Vercel.
+
+### Browser-Only APIs
+
+These only exist in the browser and will crash server-side code:
+- `window`, `document`, `localStorage`, `sessionStorage`
+- `navigator`, `location` (the browser object, not Next.js navigation)
+- `alert()`, `confirm()`, `prompt()`
+- Any DOM manipulation
+
+If you need these, either:
+- Use them inside a `useEffect` hook (which only runs in the browser)
+- Guard with `if (typeof window !== 'undefined')`
+- Put the code in a component marked with `"use client"` at the top
+
+### Server-Only Code
+
+These only work on the server (API routes, server components, server actions):
+- Reading environment variables without `NEXT_PUBLIC_` prefix
+- Direct database queries with elevated permissions
+- File system access (`fs`)
+
+### The "use client" Directive
+
+Components that use browser features (hooks like `useState`, `useEffect`, event handlers like `onClick`) need `"use client"` at the top of the file. Server components (the default) cannot use these features.
+
+---
+
+## 4. Build Check Before Deploy
+
+The deploy workflow (see `deploy-workflow.mdc`) requires a successful `npm run build` before committing. This catches most Vercel-breaking issues locally, including:
+
+- TypeScript errors
+- Missing imports
+- Server/client boundary violations
+- Missing environment variables referenced in server code
+
+If the build passes locally, it will almost always pass on Vercel. If it doesn't, the most likely cause is a missing environment variable on the Vercel side.
+
+---
+
+## 5. Common Gotchas
+
+### Dynamic Routes and generateStaticParams
+If you create a page with a dynamic route (like `app/posts/[id]/page.tsx`), it works locally but may fail on Vercel if `generateStaticParams` isn't provided and the route isn't configured for dynamic rendering. When creating dynamic routes, add `export const dynamic = 'force-dynamic'` if the content depends on runtime data.
+
+### API Route Timeouts
+Vercel's free tier has a 10-second timeout on API routes (60 seconds on Pro). If an API route calls an AI model or does heavy processing, it may time out. Use streaming responses (like the existing chat route does) for long-running AI operations.
+
+### File Size Limits
+Vercel has a 250MB deployment size limit. This is rarely an issue, but keep it in mind if adding large static assets. Prefer external hosting (Supabase Storage, image CDNs) for large files.
